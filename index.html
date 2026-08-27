@@ -29,6 +29,7 @@
     transition:color .9s ease;
   }
 
+  /* Cielo */
   .cielo{
     position:fixed; inset:0; z-index:0;
     background:
@@ -54,21 +55,21 @@
   }
 
   .astro::after{
-    content:"555";
+    content:":)";
     display:block;
     font-family:"DM Mono",ui-monospace,monospace;
-    font-size:clamp(26px,4vw,54px);
-    font-weight:700;
+    font-size:clamp(15px,4vw,54px);
+    font-weight:400 ;
     letter-spacing:.08em;
-    color:rgba(42,33,96,.8);
+    color:rgba(255, 227, 115, 0.8);
     transform:translateY(2px);
   }
-
   @keyframes respirar{
     0%,100%{transform:translate(-50%,-50%) scale(1)}
     50%{transform:translate(-50%,-51%) scale(1.035)}
   }
 
+  /* Contenido */
   main{
     position:relative; z-index:1;
     min-height:100%;
@@ -94,6 +95,10 @@
     max-width:16ch;
     text-wrap:balance;
   }
+  .saludo em{
+    font-style:italic;
+    font-weight:600;
+  }
 
   .linea-nombre{display:block; margin-top:.18em}
 
@@ -108,6 +113,14 @@
     border-radius:6px;
   }
 
+  .pie{
+    display:flex; flex-wrap:wrap; align-items:center;
+    gap:14px;
+    font-family:"DM Mono",ui-monospace,monospace;
+    font-size:13px;
+  }
+  .ayuda{color:var(--tinta-suave)}
+
   .firma{
     margin:0;
     font-family:"DM Mono",ui-monospace,monospace;
@@ -116,6 +129,16 @@
     text-transform:uppercase;
     color:var(--tinta-suave);
     opacity:.9;
+  }
+
+  .dia-mensaje{
+    margin:0;
+    font-family:"DM Mono",ui-monospace,monospace;
+    font-size:clamp(11px,1.2vw,14px);
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--tinta-suave);
+    opacity:.95;
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -131,28 +154,48 @@
     <p class="franja" id="franja">—</p>
 
     <h1 class="saludo">
-      Que descanses,
+      <span id="saludo-texto">Buenos días</span>,
       <span class="linea-nombre"><span id="nombre" aria-label="Nombre de quien recibe el saludo">Francisca</span></span>
     </h1>
 
+    <p class="dia-mensaje" id="dia-mensaje">Feliz día</p>
     <p class="firma">Santiago te manda un abrazo</p>
+
+    <div class="pie">
+      <span class="ayuda" id="ayuda"></span>
+    </div>
   </main>
 
 <script>
 (function(){
+  const nombre = document.getElementById('nombre');
   const franja = document.getElementById('franja');
+  const ayuda  = document.getElementById('ayuda');
+  const saludoTexto = document.getElementById('saludo-texto');
+  const diaMensaje = document.getElementById('dia-mensaje');
 
   const TEMAS = [
-    { max:5,  id:'madrugada', a:'#080C22', b:'#1C1746', c:'#3A2C63', astro:'#D8E2FF', y:'74%', tinta:'#EDF1FF' },
-    { max:9,  id:'amanecer',  a:'#2A2160', b:'#FF8A5B', c:'#FFC86B', astro:'#FFE3A8', y:'62%', tinta:'#FFF6EA' },
-    { max:17, id:'mediodía',  a:'#1C5FA8', b:'#79BEE6', c:'#FFE9B8', astro:'#FFFDF2', y:'22%', tinta:'#0E2340' },
-    { max:20, id:'atardecer', a:'#4A1F63', b:'#E0565C', c:'#FFB05C', astro:'#FFD08A', y:'70%', tinta:'#FFF1E6' },
-    { max:24, id:'noche',     a:'#0B1030', b:'#1E1B47', c:'#332A5C', astro:'#CFD8FF', y:'34%', tinta:'#EDF1FF' }
+    { max:5,  id:'madrugada', saludo:'Buenos días', a:'#080C22', b:'#1C1746', c:'#3A2C63', astro:'#D8E2FF', y:'74%', tinta:'#EDF1FF' },
+    { max:9,  id:'amanecer',  saludo:'Que tengas un gran día', a:'#2A2160', b:'#FF8A5B', c:'#FFC86B', astro:'#FFE3A8', y:'62%', tinta:'#FFF6EA' },
+    { max:17, id:'mediodía',  saludo:'Que tengas un gran día :)', a:'#1C5FA8', b:'#79BEE6', c:'#FFE9B8', astro:'#FFFDF2', y:'22%', tinta:'#0E2340' },
+    { max:20, id:'atardecer', saludo:'Buenas tardes', a:'#4A1F63', b:'#E0565C', c:'#FFB05C', astro:'#FFD08A', y:'70%', tinta:'#FFF1E6' },
+    { max:24, id:'noche',     saludo:'Que descanses', a:'#0B1030', b:'#1E1B47', c:'#332A5C', astro:'#CFD8FF', y:'34%', tinta:'#EDF1FF' }
   ];
+
+  const MENSAJES_POR_DIA = {
+    1: 'Feliz lunes, hoy tenés baile',
+    2: 'Feliz martes',
+    3: 'Feliz miércoles, hoy tenés baile',
+    4: 'Feliz jueves',
+    5: 'Feliz viernes',
+    6: 'Feliz sábado',
+    0: 'Feliz domingo'
+  };
 
   function pintarCielo(){
     const ahora = new Date();
     const h = ahora.getHours();
+    const dia = ahora.getDay();
     const t = TEMAS.find(x => h < x.max) || TEMAS[TEMAS.length - 1];
     const r = document.documentElement.style;
     r.setProperty('--cielo-a', t.a);
@@ -164,6 +207,8 @@
     r.setProperty('--tinta-suave', t.tinta + '9E');
     const hora = String(h).padStart(2,'0') + ':' + String(ahora.getMinutes()).padStart(2,'0');
     franja.textContent = hora + ' · ' + t.id;
+    saludoTexto.textContent = t.saludo;
+    diaMensaje.textContent = MENSAJES_POR_DIA[dia] || 'Feliz día';
   }
 
   pintarCielo();
